@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calendario de Adviento de Verónica</title>
+<meta name="claude:search" content="Calendario de adviento interactivo y romántico con 24 puertitas rosadas, una por día de diciembre. Cada puerta revela un mensaje de amor, un vale o un detalle inspirado en monos, flores, princesas, brujas, patines y ciencia. Con pétalos cayendo y estética rosada.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{--bg1:#ffe3ef;--bg2:#ffc2dc;--card:#fff;--ink:#5a1f3d;--pink:#ff5fa2;--deep:#d6246e;--lock:#f6c9db;--sh:rgba(214,36,110,.25);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2b0f21;--bg2:#4a1636;--card:#3b1630;--ink:#ffe3ef;--pink:#ff7fb7;--deep:#ff9ccb;--lock:#5a2644;--sh:rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg1:#2b0f21;--bg2:#4a1636;--card:#3b1630;--ink:#ffe3ef;--pink:#ff7fb7;--deep:#ff9ccb;--lock:#5a2644;--sh:rgba(0,0,0,.4)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));background-color:var(--bg1);overflow-x:hidden}
+.petal{position:fixed;top:-40px;font-size:20px;pointer-events:none;animation:fall linear infinite;z-index:0;opacity:.8}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.petal{display:none}}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:24px 16px 40px;text-align:center}
+h1{font-family:'Pacifico',cursive,serif;font-weight:400;font-size:clamp(30px,8vw,48px);margin:8px 0 4px;color:var(--deep)}
+.sub{margin:0 0 6px;font-size:17px}
+.icons{font-size:26px;letter-spacing:6px;margin-bottom:14px}
+.prog{display:inline-block;background:var(--card);padding:6px 16px;border-radius:99px;font-weight:700;box-shadow:0 3px 10px var(--sh);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(6,1fr);gap:14px}}
+.door{aspect-ratio:1;border:0;border-radius:18px;background:var(--card);color:var(--deep);font:700 24px 'Nunito',sans-serif;cursor:pointer;box-shadow:0 4px 12px var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .2s}
+.door:hover{transform:translateY(-3px) rotate(-2deg)}
+.door small{font-size:20px}
+.door.open{background:linear-gradient(135deg,var(--pink),#ff9ccb);color:#fff}
+.door.lock{background:var(--lock);cursor:not-allowed;opacity:.8}
+.door.today{outline:3px dashed var(--deep);outline-offset:2px}
+.ov{position:fixed;inset:0;background:rgba(60,10,35,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.ov.on{display:flex}
+.modal{background:var(--card);border-radius:24px;max-width:420px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.big{font-size:64px;line-height:1}
+.modal h2{font-family:'Pacifico',cursive,serif;font-weight:400;color:var(--deep);margin:10px 0 6px;font-size:26px}
+.day{font-weight:700;opacity:.7;font-size:14px}
+.modal p{font-size:18px;line-height:1.5;margin:8px 0 18px}
+.btn{background:var(--pink);color:#fff;border:0;border-radius:99px;padding:10px 26px;font:700 16px 'Nunito',sans-serif;cursor:pointer}
+.foot{margin-top:28px;font-size:14px;opacity:.8}
+.foot button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+</style>
+</head>
+<body>
+<main>
+<div class="icons">🌸 🐵 👑 🧙‍♀️ 🛼</div>
+<h1>Para Verónica</h1>
+<p class="sub">Tu calendario de adviento, hecho con todo mi amor 💗</p>
+<div class="prog" id="prog"></div>
+<div class="grid" id="grid"></div>
+<p class="foot">Una puertita nueva cada día hasta Navidad ✨<br><button id="all">Modo prueba: abrir todas</button></p>
+</main>
+<div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true"><div class="big" id="mi"></div><div class="day" id="md"></div><h2 id="mt"></h2><p id="mx"></p><button class="btn" id="mc">Cerrar 💗</button></div></div>
+<script>
+var M=[
+["🌸","Primera flor","Cada día contigo es una flor nueva. Este calendario es mi ramo para ti, una flor por día."],
+["🐵","Mono enamorado","Vale por un abrazo de mono: colgado de ti, sin soltarte y sin fecha de vencimiento."],
+["🛼","A rodar","Como en Soy Luna, contigo todo es más divertido sobre ruedas. Vale por una tarde de patines (aunque me caiga yo)."],
+["👑","Noche de princesa","Hoy tú eliges la película de Disney y yo me encargo de las palomitas, la manta y los mimos."],
+["🧙‍♀️","Hechizo de amor","Cierra los ojos y piensa en mí diez segundos. Listo: las brujas de Hocus Pocus lo aprobarían. Ya estás hechizada."],
+["🔬","¡Bazinga!","Dato científico: la probabilidad de encontrar a alguien como tú era casi cero… y aun así te encontré."],
+["🌷","Vale por flores","Este vale se canjea por un ramo de tus flores favoritas. Tú eliges cuáles."],
+["💗","Todo rosado","Hoy es día rosa: vístete de rosado y yo también usaré algo rosa para combinar contigo."],
+["🍿","Maratón nerd","Vale por una maratón de The Big Bang Theory. Yo hago de Sheldon y tú decides dónde me siento."],
+["🐒","Dato de monitos","Eres tan linda que hasta los monitos del zoológico se quedarían mirándote en vez de comer plátanos."],
+["🎶","Playlist","Hoy bailamos una canción de Soy Luna. No hay excusas, el baile es obligatorio."],
+["🏰","Había una vez…","Había una vez una chica llamada Verónica que se robó el corazón de un chico. Fin (pero sigue escribiéndose)."],
+["🧹","Día de escoba","Vale por un día libre de tareas. Hoy vuelas tú, como una bruja Sanderson, y yo me ocupo de lo demás."],
+["🍫","Dulce antojo","Vale por tu dulce favorito, el que tú quieras, cuando tú quieras."],
+["💌","Razón #15","Me encanta cómo te ríes cuando algo te hace mucha gracia. Es mi sonido favorito del mundo."],
+["📸","Recuerdo","Vale por una sesión de fotos juntos. Elegimos la mejor y la ponemos en un marco rosado."],
+["🌹","Cita bajo las estrellas","Vale por una cita nocturna con cielo, mantita y tú. Luna incluida."],
+["☕","Desayuno de reina","Vale por un desayuno en la cama, con flores incluidas, por supuesto."],
+["🦋","Lo que amo de ti","Tu ternura, tu risa, tus gustos tan únicos y cómo conviertes lo simple en algo mágico."],
+["🎬","Noche de cine","Vale por una cita de cine: tú eliges la peli, yo pago la entrada y las canchitas."],
+["🌙","Hasta la luna","Te quiero hasta la luna y de vuelta. Y si patinamos, llegamos más rápido."],
+["🎁","Mimos","Vale por un masaje de pies y espalda de 20 minutos, sin quejarme."],
+["✨","Pide un deseo","Pide un deseo en voz baja. Haré todo lo posible por cumplirlo."],
+["🎄","Feliz Navidad, mi amor","Eres el mejor regalo de mi vida. Gracias por existir, por tu cariño y por cada momento a tu lado. Te amo, Verónica 💗"]];
+var g=document.getElementById('grid'),ov=document.getElementById('ov'),all=false,done={};
+try{done=JSON.parse(localStorage.getItem('adv-vero')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('adv-vero',JSON.stringify(done))}catch(e){}}
+function unlocked(n){if(all)return true;var d=new Date(),m=d.getMonth(),y=d.getFullYear();if(y>2026)return true;if(y<2026)return false;return m===11?d.getDate()>=n:m>11}
+function isToday(n){var d=new Date();return d.getMonth()===11&&d.getDate()===n}
+function draw(){g.innerHTML='';var c=0;M.forEach(function(x,i){var n=i+1,b=document.createElement('button'),u=unlocked(n),o=done[n];
+b.className='door'+(o?' open':'')+(!u?' lock':'')+(isToday(n)?' today':'');
+b.innerHTML=(o?'<small>'+x[0]+'</small>':'')+n+(!u?'<small>🔒</small>':'');
+if(o)c++;b.setAttribute('aria-label','Día '+n);
+b.onclick=function(){if(!unlocked(n)){b.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:250});return}
+done[n]=1;save();document.getElementById('mi').textContent=x[0];document.getElementById('md').textContent='Día '+n;document.getElementById('mt').textContent=x[1];document.getElementById('mx').textContent=x[2];ov.classList.add('on');burst();draw()};
+g.appendChild(b)});
+document.getElementById('prog').textContent='💗 '+c+' de 24 puertitas abiertas'}
+function burst(){var e=['🌸','💗','🌷','✨','🐵'];for(var i=0;i<22;i++){var s=document.createElement('span');s.className='petal';s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.top='-30px';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationIterationCount='1';s.style.zIndex=20;document.body.appendChild(s);setTimeout(function(el){el.remove()}.bind(null,s),4200)}}
+document.getElementById('mc').onclick=function(){ov.classList.remove('on')};
+ov.onclick=function(e){if(e.target===ov)ov.classList.remove('on')};
+document.getElementById('all').onclick=function(){all=!all;this.textContent=all?'Volver al modo normal':'Modo prueba: abrir todas';draw()};
+['🌸','🌷','💗','🌸','🐵','🌸','✨','🌷'].forEach(function(p,i){var s=document.createElement('span');s.className='petal';s.textContent=p;s.style.left=(i*13+4)+'vw';s.style.animationDuration=(9+i*1.5)+'s';s.style.animationDelay=(-i*2)+'s';document.body.appendChild(s)});
+draw();
+</script>
+</body>
+</html>
